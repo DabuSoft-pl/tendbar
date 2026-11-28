@@ -1,7 +1,7 @@
 import Foundation
 import TendbarApplication
 
-/// Reads reply previews and titles only from Claude Code transcripts. The path arrives over the socket, so anything else
+/// Reads reply previews, titles and model use only from Claude Code transcripts. The path arrives over the socket, so anything else
 /// (a file in Documents, a symlink out of `projects/`) is refused instead of read on the sender's behalf.
 public struct FileTranscriptReader: TranscriptReading {
     private let home: URL
@@ -21,6 +21,18 @@ public struct FileTranscriptReader: TranscriptReading {
         guard let url = Self.transcriptURL(path, home: home) else { return nil }
         return await Task.detached(priority: .utility) {
             TranscriptParser.lastTitle(at: url).map { TranscriptParser.preview(of: $0, limit: 80) }
+        }.value
+    }
+
+    /// The session's transcript and its subagents' (`<session>/subagents/agent-*.jsonl`), each checked like the first.
+    public func modelTokens(at path: String) async -> [String: Int] {
+        guard let url = Self.transcriptURL(path, home: home) else { return [:] }
+        let home = home
+        return await Task.detached(priority: .utility) {
+            let folder = url.deletingPathExtension().appendingPathComponent("subagents")
+            let agents = (try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil)) ?? []
+            let urls = [url] + agents.compactMap { Self.transcriptURL($0.path, home: home) }
+            return TranscriptParser.outputTokensByModel(at: urls)
         }.value
     }
 

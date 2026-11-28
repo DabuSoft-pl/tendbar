@@ -74,6 +74,7 @@ private struct UnknownProcesses: SessionProcessChecking {
 private struct NoTranscripts: TranscriptReading {
     func lastReplyPreview(at path: String) async -> String? { nil }
     func title(at path: String) async -> String? { nil }
+    func modelTokens(at path: String) async -> [String: Int] { [:] }
 }
 
 extension AppContainer {

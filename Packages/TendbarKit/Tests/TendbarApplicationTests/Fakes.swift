@@ -132,8 +132,10 @@ final class StubDirectories: ProfileDirectories {
 struct StubTranscripts: TranscriptReading {
     var preview: String?
     var title: String?
+    var models: [String: Int] = [:]
     func lastReplyPreview(at path: String) async -> String? { preview }
     func title(at path: String) async -> String? { title }
+    func modelTokens(at path: String) async -> [String: Int] { models }
 }
 
 struct FixedClock: Clock {

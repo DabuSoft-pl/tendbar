@@ -13,7 +13,7 @@ import TendbarDomain
     let now = Date(timeIntervalSince1970: 1_800_000_000)
 
     private func useCase(
-        preview: String? = nil, title: String? = nil, desk: PermissionDesk? = nil, navigator: StubNavigator? = nil, clockAt: TimeInterval = 1000
+        preview: String? = nil, title: String? = nil, models: [String: Int] = [:], desk: PermissionDesk? = nil, navigator: StubNavigator? = nil, clockAt: TimeInterval = 1000
     ) -> HandleHookEvent {
         HandleHookEvent(
             repository: sessions,
@@ -21,7 +21,7 @@ import TendbarDomain
             alerts: alerts,
             flasher: flasher,
             settings: settings,
-            transcripts: StubTranscripts(preview: preview, title: title),
+            transcripts: StubTranscripts(preview: preview, title: title, models: models),
             activity: activity,
             activityOutput: activity,
             desk: desk,
@@ -184,6 +184,12 @@ import TendbarDomain
 
         #expect(sessions.store.sessions["s1"]?.title == "Diff warstwy UI")
         #expect(alerts.presented.first?.1.displayName == "Diff warstwy UI")
+    }
+
+    @Test func aStopRecordsTheModelsTheSessionUsed() async {
+        await settle(useCase(models: ["claude-opus-5-5": 900, "claude-haiku-5-5": 100]), event(.stop))
+
+        #expect(sessions.store.sessions["s1"]?.modelTokens == ["claude-opus-5-5": 900, "claude-haiku-5-5": 100])
     }
 
     @Test func withoutATitleTheFolderNamesTheSession() async {

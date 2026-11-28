@@ -43,4 +43,6 @@ public protocol TranscriptReading: Sendable {
     func lastReplyPreview(at path: String) async -> String?
     /// The latest title Claude Code gave the conversation in its transcript.
     func title(at path: String) async -> String?
+    /// Output tokens per model id, the session's subagents included.
+    func modelTokens(at path: String) async -> [String: Int]
 }

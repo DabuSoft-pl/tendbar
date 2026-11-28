@@ -111,6 +111,8 @@ public struct Session: Sendable, Identifiable, Equatable {
     public var preview: String?
     /// The name Claude Code gave the conversation (the terminal tab shows the same), once it has one.
     public var title: String?
+    /// Output tokens per model id across the transcript and its subagents', read after each Stop.
+    public var modelTokens: [String: Int]
 
     public init(
         id: String,
@@ -133,7 +135,8 @@ public struct Session: Sendable, Identifiable, Equatable {
         unread: Bool = false,
         message: String? = nil,
         preview: String? = nil,
-        title: String? = nil
+        title: String? = nil,
+        modelTokens: [String: Int] = [:]
     ) {
         self.id = id
         self.cwd = cwd
@@ -156,6 +159,7 @@ public struct Session: Sendable, Identifiable, Equatable {
         self.message = message
         self.preview = preview
         self.title = title
+        self.modelTokens = modelTokens
     }
 
     public var folderName: String {

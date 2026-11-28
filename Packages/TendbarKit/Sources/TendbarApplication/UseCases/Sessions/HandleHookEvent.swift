@@ -75,6 +75,16 @@ public final class HandleHookEvent {
             }
         }
         if let alert { held = notify(alert, sessionID: session.id, permission: permission) }
+
+        // After the banner: a long transcript takes a moment to read in full.
+        if event.kind == .stop, let path = session.transcriptPath {
+            let tokens = await transcripts.modelTokens(at: path)
+            if !tokens.isEmpty, tokens != session.modelTokens {
+                var latest = repository.load()
+                latest.setModelTokens(tokens, for: session.id)
+                commit(latest)
+            }
+        }
     }
 
     /// Run after a Stop: finishes the turn once `SessionStore.stopGrace` has passed with no subagent, and again after

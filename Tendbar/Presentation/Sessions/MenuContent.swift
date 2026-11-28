@@ -336,6 +336,13 @@ struct SessionRow: View {
                             .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
                     }
+                    if showsDetail, let models {
+                        Text(verbatim: models)
+                            .font(.caption)
+                            .foregroundStyle(.tertiary)
+                            .lineLimit(1)
+                            .help("Share of output tokens per model, subagents included")
+                    }
                 }
             }
             .font(.callout)
@@ -355,6 +362,13 @@ struct SessionRow: View {
                 }
             }
         }
+    }
+
+    /// "Opus 5.5 82% · Haiku 5.5 18%", known after the session's first finished turn.
+    private var models: String? {
+        let shares = ModelShare.shares(of: session.modelTokens)
+        guard !shares.isEmpty else { return nil }
+        return shares.map { "\($0.name) \($0.percent == 0 ? "<1" : String($0.percent))%" }.joined(separator: " · ")
     }
 
     private var detail: String {

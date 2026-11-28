@@ -129,4 +129,25 @@ import TendbarDomain
         #expect(await reader.lastReplyPreview(at: inside.path) == "Tests pass.")
         #expect(await reader.lastReplyPreview(at: outside.path) == nil)
     }
+
+    @Test func countsOutputTokensPerModelWithSubagents() async throws {
+        func reply(_ id: String, _ model: String, _ tokens: Int) -> String {
+            #"{"type":"assistant","message":{"id":"\#(id)","model":"\#(model)","usage":{"input_tokens":5,"output_tokens":\#(tokens)}}}"#
+        }
+        let main = home.appendingPathComponent(".claude/projects/app/s2.jsonl")
+        try Data([
+            reply("m1", "claude-opus-5-5", 10),
+            reply("m1", "claude-opus-5-5", 300),
+            #"{"type":"user","message":{"content":"say \"output_tokens\" once"}}"#,
+            reply("m2", "<synthetic>", 0),
+        ].joined(separator: "\n").utf8).write(to: main)
+        let agents = home.appendingPathComponent(".claude/projects/app/s2/subagents")
+        try FileManager.default.createDirectory(at: agents, withIntermediateDirectories: true)
+        try Data(reply("a1", "claude-haiku-5-5", 100).utf8).write(to: agents.appendingPathComponent("agent-x.jsonl"))
+        try Data(#"{"agentType":"Explore"}"#.utf8).write(to: agents.appendingPathComponent("agent-x.meta.json"))
+
+        let tokens = await FileTranscriptReader(home: home).modelTokens(at: main.path)
+
+        #expect(tokens == ["claude-opus-5-5": 300, "claude-haiku-5-5": 100])
+    }
 }

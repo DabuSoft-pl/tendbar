@@ -40,6 +40,27 @@ public enum TranscriptParser {
         return generated
     }
 
+    /// Output tokens per model across whole transcripts. Claude Code writes a reply as one line per content block, all
+    /// with the same message id, so the last line of a message counts. `<synthetic>` lines are its own error notes.
+    public static func outputTokensByModel(at urls: [URL]) -> [String: Int] {
+        let marker = Data(#""output_tokens""#.utf8)
+        var messages: [String: (model: String, tokens: Int)] = [:]
+        for url in urls {
+            guard let data = try? Data(contentsOf: url, options: .mappedIfSafe) else { continue }
+            for line in data.split(separator: UInt8(ascii: "\n")) where line.range(of: marker) != nil {
+                guard let object = try? JSONSerialization.jsonObject(with: Data(line)) as? [String: Any],
+                      object["type"] as? String == "assistant",
+                      let message = object["message"] as? [String: Any],
+                      let id = message["id"] as? String,
+                      let model = message["model"] as? String, model != "<synthetic>",
+                      let tokens = (message["usage"] as? [String: Any])?["output_tokens"] as? Int
+                else { continue }
+                messages[id] = (model, tokens)
+            }
+        }
+        return messages.values.reduce(into: [:]) { $0[$1.model, default: 0] += $1.tokens }
+    }
+
     private static func trimmed(_ value: Any?) -> String? {
         guard let text = (value as? String)?.trimmingCharacters(in: .whitespacesAndNewlines), !text.isEmpty else { return nil }
         return text

@@ -1851,6 +1851,16 @@
         }
       }
     },
+    "Share of output tokens per model, subagents included": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Udział tokenów wyjściowych każdego modelu, z subagentami"
+          }
+        }
+      }
+    },
     "Shortcut to the next session": {
       "localizations": {
         "pl": {

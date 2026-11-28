@@ -38,6 +38,7 @@ struct SessionRecord: Codable {
     var message: String?
     var preview: String?
     var title: String?
+    var modelTokens: [String: Int]?
 
     init(_ session: Session) {
         id = session.id
@@ -61,6 +62,7 @@ struct SessionRecord: Codable {
         message = session.message
         preview = session.preview
         title = session.title
+        modelTokens = session.modelTokens.isEmpty ? nil : session.modelTokens
     }
 
     var session: Session {
@@ -85,7 +87,8 @@ struct SessionRecord: Codable {
             unread: unread,
             message: message,
             preview: preview,
-            title: title
+            title: title,
+            modelTokens: modelTokens ?? [:]
         )
     }
 }
