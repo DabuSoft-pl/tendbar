@@ -67,12 +67,22 @@ public enum JumpPlan: Equatable, Sendable {
 /// Finds the command line tools of terminals that have them.
 public struct TerminalTools: Sendable {
     public var locate: @Sendable (String) -> String?
+    /// The id of this Mac's T3 Code environment, part of the link to a thread.
+    public var t3Environment: @Sendable () -> String?
 
-    public init(locate: @escaping @Sendable (String) -> String?) {
+    public init(
+        t3Environment: @escaping @Sendable () -> String? = { nil },
+        locate: @escaping @Sendable (String) -> String?
+    ) {
+        self.t3Environment = t3Environment
         self.locate = locate
     }
 
-    public static let installed = TerminalTools { name in
+    // shortcut: only T3 Code's default data folder, read `T3CODE_HOME` in the hook if someone moves it.
+    public static let installed = TerminalTools(t3Environment: {
+        let file = FileManager.default.homeDirectoryForCurrentUser.appending(path: ".t3/userdata/environment-id")
+        return (try? String(contentsOf: file, encoding: .utf8))?.trimmingCharacters(in: .whitespacesAndNewlines)
+    }) { name in
         let home = FileManager.default.homeDirectoryForCurrentUser.path
         let apps = ["wezterm": "WezTerm.app", "kitty": "kitty.app"]
         var candidates = ["/opt/homebrew/bin", "/usr/local/bin", "/opt/local/bin", "/usr/bin"].map { "\($0)/\(name)" }
@@ -92,6 +102,7 @@ public enum TerminalJump {
     public static let kitty = "net.kovidgoyal.kitty"
     public static let wezTerm = "com.github.wez.wezterm"
     public static let claudeDesktop = TerminalContext.claudeDesktopBundleID
+    public static let t3Code = TerminalContext.t3CodeBundleID
     public static let found = "found"
 
     /// Used when the hook did not see `__CFBundleIdentifier`.
@@ -135,6 +146,10 @@ public enum TerminalJump {
             // The app's own link to a Code session, the one its Spotlight and Dock entries use.
             guard let session = desktopSession(context.hostSessionID) else { return .activate(bundleID: bundleID) }
             return .openURL("claude://code/continue?session=\(session)", bundleID: bundleID)
+        case t3Code:
+            guard let environment = linkID(tools.t3Environment()), let thread = linkID(context.hostSessionID)
+            else { return .activate(bundleID: bundleID) }
+            return .openURL("t3code://threads/\(environment)/\(thread)", bundleID: bundleID)
         default:
             break
         }
@@ -168,9 +183,14 @@ public enum TerminalJump {
 
     /// The Claude desktop app takes `local_` and up to 64 letters, digits and hyphens.
     static func desktopSession(_ value: String?) -> String? {
-        guard let value, value.hasPrefix("local_") else { return nil }
-        let rest = value.dropFirst("local_".count)
-        guard (1...64).contains(rest.count), rest.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }) else { return nil }
+        guard let value, value.hasPrefix("local_"), linkID(String(value.dropFirst("local_".count))) != nil else { return nil }
+        return value
+    }
+
+    /// Up to 64 ASCII letters, digits and hyphens, so a value cannot add anything to a link.
+    static func linkID(_ value: String?) -> String? {
+        guard let value, (1...64).contains(value.count),
+              value.allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || $0 == "-") }) else { return nil }
         return value
     }
 

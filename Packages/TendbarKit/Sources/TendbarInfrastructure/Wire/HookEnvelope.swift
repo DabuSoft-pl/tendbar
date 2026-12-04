@@ -75,7 +75,8 @@ extension TerminalContext {
             tmuxSocket: environment["TMUX"].flatMap { $0.split(separator: ",").first.map(String.init) },
             processID: process?.id,
             processStartedAt: process?.startedAt,
-            hostSessionID: environment["CLAUDE_CODE_HOST_SESSION_ID"]
+            hostSessionID: environment["__CFBundleIdentifier"] == TerminalContext.t3CodeBundleID
+                ? environment["T3CODE_THREAD_ID"] : environment["CLAUDE_CODE_HOST_SESSION_ID"]
         )
     }
 }

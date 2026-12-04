@@ -74,6 +74,7 @@ inside it.
 | tmux | Selects the pane, then the tab in Terminal or iTerm2 |
 | VS Code, Cursor and forks | Opens the folder's window |
 | Claude desktop app | Opens the session |
+| T3 Code | Opens the thread |
 | Ghostty, Warp, others | Brings the app forward |
 
 ## Privacy

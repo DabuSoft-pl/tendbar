@@ -4,6 +4,13 @@ import TendbarDomain
 @testable import TendbarInfrastructure
 
 @Suite struct HookEnvelopeTests {
+    @Test func t3CodeThreadIsTheHostSession() {
+        let context = TerminalContext.capture(
+            environment: ["__CFBundleIdentifier": "com.t3tools.t3code", "T3CODE_THREAD_ID": "50f546da"], tty: nil
+        )
+        #expect(context.hostSessionID == "50f546da")
+    }
+
     @Test func capturesTheClaudeDesktopSessionAndStoresIt() throws {
         let context = TerminalContext.capture(
             environment: ["__CFBundleIdentifier": "com.anthropic.claudefordesktop", "CLAUDE_CODE_HOST_SESSION_ID": "local_abc-123"],

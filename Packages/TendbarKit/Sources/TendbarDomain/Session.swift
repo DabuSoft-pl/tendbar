@@ -27,10 +27,11 @@ public struct TerminalContext: Sendable, Equatable {
     /// new process that got the same id.
     public var processID: Int32?
     public var processStartedAt: Double?
-    /// The session of the app hosting Claude Code, such as the Claude desktop app's `local_…` id.
+    /// The session of the app hosting Claude Code: the Claude desktop app's `local_…` id or a T3 Code thread id.
     public var hostSessionID: String?
 
     public static let claudeDesktopBundleID = "com.anthropic.claudefordesktop"
+    public static let t3CodeBundleID = "com.t3tools.t3code"
 
     /// The Claude desktop app runs this session and shows its own notifications and permission prompts.
     public var isClaudeDesktop: Bool {

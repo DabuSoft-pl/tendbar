@@ -40,6 +40,23 @@ import TendbarDomain
         #expect(TerminalJump.plan(for: TerminalContext(program: "ghostty")) == .activate(bundleID: "com.mitchellh.ghostty"))
     }
 
+    @Test func t3CodeOpensItsThreadLink() {
+        let context = TerminalContext(hostBundleID: TerminalJump.t3Code, hostSessionID: "50f546da-03bc")
+        let tools = TerminalTools(t3Environment: { "3ea9a283-ac0a" }) { _ in nil }
+        #expect(TerminalJump.plan(for: context, tools: tools) == .openURL(
+            "t3code://threads/3ea9a283-ac0a/50f546da-03bc", bundleID: TerminalJump.t3Code
+        ))
+    }
+
+    @Test func t3CodeWithoutValidIdsOnlyActivates() {
+        let cases: [(String?, String?)] = [(nil, "abc"), ("abc", nil), ("abc", "a/b"), ("a?b", "abc")]
+        for (environment, thread) in cases {
+            let context = TerminalContext(hostBundleID: TerminalJump.t3Code, hostSessionID: thread)
+            let tools = TerminalTools(t3Environment: { environment }) { _ in nil }
+            #expect(TerminalJump.plan(for: context, tools: tools) == .activate(bundleID: TerminalJump.t3Code))
+        }
+    }
+
     @Test func claudeDesktopOpensItsSessionLink() {
         let desktop = TerminalContext(hostBundleID: TerminalJump.claudeDesktop, hostSessionID: "local_35334b64-8d2a-46d2-b9e4-00192d0674d9")
 
