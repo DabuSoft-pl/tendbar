@@ -3,7 +3,7 @@ APP := $(DERIVED)/Build/Products/Debug/Tendbar.app
 RELEASE_APP := $(DERIVED)/Build/Products/Release/Tendbar.app
 INSTALL_DIR := /Applications
 
-.PHONY: generate build test run install release screenshots clean
+.PHONY: generate build test run install release beta publish screenshots clean
 
 generate:
 	xcodegen generate --quiet
@@ -31,6 +31,13 @@ TEAM_ID ?= ZFG7SZ938C
 NOTARY_PROFILE ?= dabusoft
 release:
 	TEAM_ID="$(TEAM_ID)" NOTARY_PROFILE="$(NOTARY_PROFILE)" scripts/release.sh
+
+# Release and publish: `make beta NOTES="…"` or `make publish NOTES="…"` (scripts/publish.sh asks before building).
+beta:
+	scripts/publish.sh beta
+
+publish:
+	scripts/publish.sh release
 
 screenshots: build
 	$(APP)/Contents/MacOS/Tendbar -AppleLanguages "(en)" -screenshots docs/images

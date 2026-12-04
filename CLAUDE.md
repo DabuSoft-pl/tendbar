@@ -96,6 +96,8 @@ make build      # xcodegen + xcodebuild (Debug, ad-hoc signed) into build/
 make run        # build and open the app
 make install    # Release build into /Applications (then "Connect" in the app)
 make release    # notarized DMG, appcast.xml and Sparkle deltas in build/release (team ZFG7SZ938C, notarytool profile dabusoft)
+make beta       # NOTES="…": bump build, release.sh, push, GitHub pre-release, appcast (asks first)
+make publish    # NOTES="…": the same for a stable release, plus the Homebrew cask
 ```
 
 Plan: https://claude.ai/artifact/5KoBQbPYDmyNbsJrpXraj8
