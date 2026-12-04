@@ -6,3 +6,7 @@ updates:
     directory: /
     schedule:
       interval: monthly
+    groups:
+      # init, analyze and upload-sarif must be the same version, so they go up in one pull request.
+      codeql-action:
+        patterns: ["github/codeql-action*"]
