@@ -177,6 +177,19 @@ import Testing
         #expect(store.accounts["|me@example.com"]?.sevenDay?.usedPercentage == 0)
     }
 
+    @Test func aFreshReadingLowersAWeekKeptFromAnOldPlan() {
+        var store = UsageStore()
+        store.record(reading(five: 21, week: 76, at: 0), email: nil)
+
+        let recorded = store.record(reading(five: 21, week: 2, at: 5), email: nil)
+        let stale = store.record(reading(five: 15, week: 1, at: 10), email: nil)
+
+        #expect(recorded)
+        #expect(!stale)
+        #expect(store.accounts[""]?.sevenDay?.usedPercentage == 2)
+        #expect(store.accounts[""]?.fiveHour?.usedPercentage == 21)
+    }
+
     @Test func anOlderReadingDoesNotOverwriteANewerOne() {
         var store = UsageStore()
         store.record(reading(five: 50, at: 10), email: nil)
