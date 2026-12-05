@@ -179,6 +179,10 @@ public struct UsageStore: Sendable, Equatable {
             return true
         }
         if current.updatedAt > reading.updatedAt { return false }
+        if Self.planChanged(stored: current, read: reading) {
+            accounts[reading.id] = reading
+            return true
+        }
         if Self.contradicts(stored: current.fiveHour, read: reading.fiveHour, at: reading.updatedAt)
             || Self.contradicts(stored: current.sevenDay, read: reading.sevenDay, at: reading.updatedAt) {
             return false
@@ -190,6 +194,16 @@ public struct UsageStore: Sendable, Equatable {
         unchanged.updatedAt = merged.updatedAt
         accounts[reading.id] = merged
         return unchanged != merged
+    }
+
+    /// A plan change restarts the five-hour window early and keeps the weekly reset time but lowers its percentage,
+    /// so neither the reset times nor the higher figure can be trusted. A stale session never sends a later reset.
+    /// shortcut: a plan change read without a five-hour window is not noticed; "Forget this account" clears it.
+    private static func planChanged(stored: AccountUsage, read: AccountUsage) -> Bool {
+        guard let storedFive = stored.fiveHour, let readFive = read.fiveHour,
+              let storedWeek = stored.sevenDay, let readWeek = read.sevenDay else { return false }
+        return readFive.resetsAt > storedFive.resetsAt && read.updatedAt < storedFive.resetsAt
+            && readWeek.resetsAt == storedWeek.resetsAt
     }
 
     private static func contradicts(stored: LimitWindow?, read: LimitWindow?, at now: Date) -> Bool {

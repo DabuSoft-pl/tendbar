@@ -146,6 +146,37 @@ import Testing
         #expect(store.accounts["|me@example.com"]?.sevenDay == myWeek)
     }
 
+    @Test func aPlanChangeReplacesTheLimitsAtOnce() throws {
+        func date(_ text: String) throws -> Date { try #require(ISO8601DateFormatter().date(from: text)) }
+        var store = UsageStore()
+        let weekReset = try date("2026-12-07T05:00:00Z")
+        store.record(UsageReading(
+            configDirectory: nil,
+            fiveHour: LimitWindow(usedPercentage: 67, resetsAt: try date("2026-12-04T18:30:00Z")),
+            sevenDay: LimitWindow(usedPercentage: 76, resetsAt: weekReset),
+            readAt: try date("2026-12-04T16:49:51Z")
+        ), email: "me@example.com")
+        let upgraded = LimitWindow(usedPercentage: 0, resetsAt: try date("2026-12-04T22:30:00Z"))
+
+        let recorded = store.record(UsageReading(
+            configDirectory: nil,
+            fiveHour: upgraded,
+            sevenDay: LimitWindow(usedPercentage: 0, resetsAt: weekReset),
+            readAt: try date("2026-12-04T17:34:06Z")
+        ), email: "me@example.com")
+        let stale = store.record(UsageReading(
+            configDirectory: nil,
+            fiveHour: LimitWindow(usedPercentage: 27, resetsAt: try date("2026-12-04T18:30:00Z")),
+            sevenDay: LimitWindow(usedPercentage: 73, resetsAt: weekReset),
+            readAt: try date("2026-12-04T17:35:00Z")
+        ), email: "me@example.com")
+
+        #expect(recorded)
+        #expect(!stale)
+        #expect(store.accounts["|me@example.com"]?.fiveHour == upgraded)
+        #expect(store.accounts["|me@example.com"]?.sevenDay?.usedPercentage == 0)
+    }
+
     @Test func anOlderReadingDoesNotOverwriteANewerOne() {
         var store = UsageStore()
         store.record(reading(five: 50, at: 10), email: nil)
