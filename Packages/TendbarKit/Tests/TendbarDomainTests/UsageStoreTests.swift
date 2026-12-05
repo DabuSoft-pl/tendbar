@@ -190,6 +190,27 @@ import Testing
         #expect(store.accounts[""]?.fiveHour?.usedPercentage == 21)
     }
 
+    @Test func aNewFiveHourWindowLowersAWeekKeptFromAnOldPlan() {
+        var store = UsageStore()
+        store.record(reading(week: 76, at: 0), email: nil)
+
+        let recorded = store.record(reading(five: 3, week: 2, at: 5), email: nil)
+
+        #expect(recorded)
+        #expect(store.accounts[""]?.sevenDay?.usedPercentage == 2)
+    }
+
+    @Test func aFiveHourWindowThatResetDoesNotLowerTheWeek() {
+        var store = UsageStore()
+        store.record(reading(week: 20, at: 0), email: nil)
+        let reset = LimitWindow(usedPercentage: 50, resetsAt: now.addingTimeInterval(-60))
+        let week = LimitWindow(usedPercentage: 10, resetsAt: Date(timeIntervalSince1970: 1_800_300_000))
+
+        store.record(UsageReading(configDirectory: nil, fiveHour: reset, sevenDay: week, readAt: now.addingTimeInterval(5)), email: nil)
+
+        #expect(store.accounts[""]?.sevenDay?.usedPercentage == 20)
+    }
+
     @Test func anOlderReadingDoesNotOverwriteANewerOne() {
         var store = UsageStore()
         store.record(reading(five: 50, at: 10), email: nil)

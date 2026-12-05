@@ -189,7 +189,7 @@ public struct UsageStore: Sendable, Equatable {
         }
         var merged = reading
         merged.fiveHour = Self.window(stored: current.fiveHour, read: reading.fiveHour, at: reading.updatedAt)
-        merged.sevenDay = Self.isFresh(stored: current.fiveHour, read: reading.fiveHour) && reading.sevenDay != nil
+        merged.sevenDay = Self.isFresh(stored: current.fiveHour, read: reading.fiveHour, at: reading.updatedAt) && reading.sevenDay != nil
             ? reading.sevenDay
             : Self.window(stored: current.sevenDay, read: reading.sevenDay, at: reading.updatedAt)
         var unchanged = current
@@ -208,10 +208,12 @@ public struct UsageStore: Sendable, Equatable {
             && readWeek.resetsAt == storedWeek.resetsAt
     }
 
-    /// A five-hour window at least as used as the stored one comes from a fresh reading, so its weekly figure is
-    /// current even when lower (a higher plan). Stale sessions send an older, lower five-hour figure.
-    private static func isFresh(stored: LimitWindow?, read: LimitWindow?) -> Bool {
-        guard let stored, let read else { return false }
+    /// A running five-hour window that is new, or at least as used as the stored one, comes from a fresh reading, so
+    /// its weekly figure is current even when lower (a higher plan). Stale sessions send an older, lower five-hour
+    /// figure, or one that has already reset.
+    private static func isFresh(stored: LimitWindow?, read: LimitWindow?, at now: Date) -> Bool {
+        guard let read, now < read.resetsAt else { return false }
+        guard let stored, now < stored.resetsAt else { return true }
         return read.resetsAt == stored.resetsAt && read.usedPercentage >= stored.usedPercentage
     }
 
