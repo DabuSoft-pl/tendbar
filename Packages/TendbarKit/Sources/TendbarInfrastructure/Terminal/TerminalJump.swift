@@ -80,7 +80,7 @@ public struct TerminalTools: Sendable {
 
     // shortcut: only T3 Code's default data folder, read `T3CODE_HOME` in the hook if someone moves it.
     public static let installed = TerminalTools(t3Environment: {
-        let file = FileManager.default.homeDirectoryForCurrentUser.appending(path: ".t3/userdata/environment-id")
+        let file = T3Paths.userdata.appending(path: "environment-id")
         return (try? String(contentsOf: file, encoding: .utf8))?.trimmingCharacters(in: .whitespacesAndNewlines)
     }) { name in
         let home = FileManager.default.homeDirectoryForCurrentUser.path

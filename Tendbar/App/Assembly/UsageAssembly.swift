@@ -6,6 +6,7 @@ struct UsageAssembly {
     let checkWarnings: CheckLimitWarnings
     let start: StartUsage
     let record: RecordUsageReading
+    let collect: CollectUsageReadings
     let controller: UsageController
 
     init(_ a: AppContainer.Adapters, model: UsageViewModel, preferences: Preferences) {
@@ -14,6 +15,7 @@ struct UsageAssembly {
         )
         start = StartUsage(repository: a.usage, output: model, checkWarnings: checkWarnings)
         record = RecordUsageReading(repository: a.usage, output: model, emails: a.emails, checkWarnings: checkWarnings)
+        collect = CollectUsageReadings(source: a.usageSource, sessions: a.sessions, record: record, output: model)
         controller = UsageController(forgetAccount: ForgetAccount(repository: a.usage, output: model))
     }
 }

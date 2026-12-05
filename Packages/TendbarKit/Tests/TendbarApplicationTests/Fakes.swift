@@ -28,6 +28,8 @@ final class InMemoryUsage: UsageRepository, UsageOutput {
     func load() -> UsageStore { store }
     func save(_ store: UsageStore) { self.store = store }
     func show(_ usage: UsageStore) { shown.append(usage) }
+    private(set) var unreadable: [Bool] = []
+    func showSourceUnreadable(_ unreadable: Bool) { self.unreadable.append(unreadable) }
 }
 
 @MainActor

@@ -49,3 +49,12 @@ public struct SystemClock: Clock {
 public protocol SessionProcessChecking: Sendable {
     func isRunning(_ terminal: TerminalContext) -> Bool?
 }
+
+/// A second place limit readings come from, besides the status line: apps that run Claude without one.
+@MainActor
+public protocol UsageReadingSource: AnyObject {
+    /// The readings that appeared since the last call.
+    func newReadings() -> [UsageReading]
+    /// True once a line of the source could not be read, until a later one can.
+    var unreadable: Bool { get }
+}

@@ -9,6 +9,13 @@ struct UsageSection: View {
     var compact = false
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            limits
+            if model.sourceUnreadable { SourceUnreadable() }
+        }
+    }
+
+    @ViewBuilder private var limits: some View {
         let accounts = model.accounts
         if let first = accounts.first {
             VStack(alignment: .leading, spacing: 12) {
@@ -43,6 +50,16 @@ struct UsageSection: View {
 private struct SourceHint: View {
     var body: some View {
         Text("Limits update from Claude Code in a terminal. The Claude app doesn't pass them on.")
+            .font(.caption)
+            .foregroundStyle(.secondary)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+/// T3 Code logged a limit event in a shape Tendbar does not know.
+private struct SourceUnreadable: View {
+    var body: some View {
+        Label("Can't read limits from T3 Code: its log format changed. Update Tendbar.", systemImage: "exclamationmark.triangle")
             .font(.caption)
             .foregroundStyle(.secondary)
             .fixedSize(horizontal: false, vertical: true)

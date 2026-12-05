@@ -1041,6 +1041,16 @@
         }
       }
     },
+    "Can't read limits from T3 Code: its log format changed. Update Tendbar.": {
+      "localizations": {
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie da się odczytać limitów z T3 Code: zmienił się format jego logu. Zaktualizuj Tendbar."
+          }
+        }
+      }
+    },
     "Limits update from Claude Code in a terminal. The Claude app doesn't pass them on.": {
       "localizations": {
         "pl": {

@@ -42,7 +42,8 @@
   can't show in full (over 2,000 characters, a file's new content, MCP tool arguments) gets Deny only.
 - **A pill by the notch**: a small bird left of the notch shows the lead state; hover it or the notch for every session and both limits. It also opens by itself for a permission prompt.
 - **Usage limits** (five-hour and weekly, Pro and Max plans) for every `CLAUDE_CONFIG_DIR` profile, with warnings
-  at 80% and 90%. The Claude desktop app runs no status line, so its sessions don't update limits.
+  at 80% and 90%. The Claude desktop app runs no status line, so its sessions don't update limits; T3 Code
+  sessions do, through the limit events in T3's local provider log.
 - **Daily stats:** turns, working time and waiting time, plus the last seven days.
 - English and Polish.
 
@@ -82,7 +83,7 @@ inside it.
 - **Nothing leaves your Mac.** No analytics, no calls to Anthropic. The only network use is the daily update check
   on GitHub, which you can turn off.
 - **No secrets.** Never reads OAuth tokens or the Keychain, never switches accounts. Limits come from what Claude
-  Code passes to its status line.
+  Code passes to its status line, or for T3 Code from the limit events in T3's local log.
 - **Minimal data.** The hook helper drops prompts, tool inputs and outputs and Claude's replies before anything
   reaches the app. The reply preview (first 200 characters) is read from the local transcript. Permission prompt
   details stay in memory only.
@@ -100,7 +101,9 @@ Claude Code is never slowed down, even when Tendbar is not running. The one exce
 Allow/Deny turned on: the helper then waits for your answer while the terminal prompt keeps working.
 
 Limits come from the `rate_limits` Claude Code passes to status lines: Tendbar wraps your `statusLine`, runs your
-original command unchanged, and restores it on Disconnect.
+original command unchanged, and restores it on Disconnect. T3 Code runs Claude without a status line, so
+Tendbar also reads the `rate_limit_event` lines T3 writes to `~/.t3/userdata/logs/provider` (only those lines,
+only for sessions it already knows from hooks).
 
 ## Develop
 

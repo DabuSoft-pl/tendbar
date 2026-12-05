@@ -67,6 +67,12 @@ private final class MemoryActivity: ActivityRepository {
     func save(_ stats: ActivityStats) { self.stats = stats }
 }
 
+@MainActor
+private final class NoUsageReadings: UsageReadingSource {
+    func newReadings() -> [UsageReading] { [] }
+    let unreadable = false
+}
+
 private struct UnknownProcesses: SessionProcessChecking {
     func isRunning(_ terminal: TerminalContext) -> Bool? { nil }
 }
@@ -88,6 +94,7 @@ extension AppContainer {
             adapters: Adapters(
                 sessions: MemorySessions(SessionStore(sessions: sessions)),
                 usage: MemoryUsage(UsageStore(accounts: accounts)),
+                usageSource: NoUsageReadings(),
                 activity: MemoryActivity(),
                 firedWarnings: MemoryFired(),
                 profiles: MemoryProfiles(),

@@ -129,3 +129,50 @@ import TendbarDomain
         #expect(HookAttention.worst(of: [profile(nil, .disconnected), profile("/a", .helperGone)]) == .helperGone)
     }
 }
+
+@MainActor
+@Suite struct CollectUsageReadingsTests {
+    final class Source: UsageReadingSource {
+        var readings: [UsageReading] = []
+        var unreadable = false
+        func newReadings() -> [UsageReading] { readings }
+    }
+
+    let now = Date(timeIntervalSince1970: 1_800_000_000)
+
+    private func collect(sessions: [Session], readings: [UsageReading], unreadable: Bool = false) -> InMemoryUsage {
+        let usage = InMemoryUsage()
+        let check = CheckLimitWarnings(usage: usage, fired: InMemoryFiredWarnings(), alerts: RecordingAlerts(), flasher: RecordingFlasher(), settings: StubSettings(), clock: FixedClock(date: now))
+        let source = Source()
+        source.readings = readings
+        source.unreadable = unreadable
+        CollectUsageReadings(
+            source: source,
+            sessions: InMemorySessions(sessions),
+            record: RecordUsageReading(repository: usage, output: usage, emails: StubEmails(), checkWarnings: check),
+            output: usage
+        ).execute()
+        return usage
+    }
+
+    private func reading(session: String?) -> UsageReading {
+        UsageReading(configDirectory: nil, sessionID: session, fiveHour: LimitWindow(usedPercentage: 10, resetsAt: now.addingTimeInterval(3600)), sevenDay: nil, readAt: now)
+    }
+
+    @Test func aKnownSessionsReadingGetsItsProfile() {
+        let session = Session(id: "s", terminal: TerminalContext(configDirectory: "/Users/me/.claude-work"), startedAt: now, updatedAt: now)
+        let usage = collect(sessions: [session], readings: [reading(session: "s")])
+        #expect(usage.store.current?.configDirectory == "/Users/me/.claude-work")
+    }
+
+    @Test func tellsTheOutputWhenTheSourceIsUnreadable() {
+        #expect(collect(sessions: [], readings: [], unreadable: true).unreadable == [true])
+        #expect(collect(sessions: [], readings: []).unreadable == [false])
+    }
+
+    @Test func unknownOrAnonymousSessionsAreDropped() {
+        let session = Session(id: "s", startedAt: now, updatedAt: now)
+        let usage = collect(sessions: [session], readings: [reading(session: "other"), reading(session: nil)])
+        #expect(usage.shown.isEmpty)
+    }
+}

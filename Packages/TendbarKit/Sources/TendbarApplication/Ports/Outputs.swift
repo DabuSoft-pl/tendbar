@@ -16,6 +16,7 @@ public protocol ActivityOutput: AnyObject {
 @MainActor
 public protocol UsageOutput: AnyObject {
     func show(_ usage: UsageStore)
+    func showSourceUnreadable(_ unreadable: Bool)
 }
 
 /// Output boundary for permission prompts that wait for Allow or Deny from Tendbar, one per session at most.

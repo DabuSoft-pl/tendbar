@@ -10,6 +10,8 @@ final class UsageViewModel: UsageOutput {
     /// The time the figures are read at. A limit drops to 0 when it resets with no new reading, so the app's timer
     /// moves this on and the menu bar and the pill follow; Observation does not see the clock by itself.
     private(set) var now = Date()
+    /// T3 Code logged a limit event Tendbar cannot read.
+    private(set) var sourceUnreadable = false
 
     var isEmpty: Bool { store.accounts.isEmpty }
     var accounts: [AccountUsage] { store.currentFirst }
@@ -23,6 +25,10 @@ final class UsageViewModel: UsageOutput {
     func show(_ usage: UsageStore) {
         store = usage
         now = Date()
+    }
+
+    func showSourceUnreadable(_ unreadable: Bool) {
+        sourceUnreadable = unreadable
     }
 
     func tick(at date: Date = Date()) {

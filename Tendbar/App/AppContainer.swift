@@ -13,6 +13,7 @@ final class AppContainer {
     struct Adapters {
         var sessions: SessionRepository
         var usage: UsageRepository
+        var usageSource: UsageReadingSource
         var activity: ActivityRepository
         var firedWarnings: FiredWarningRepository
         var profiles: ProfileRepository
@@ -78,6 +79,7 @@ final class AppContainer {
                 self?.sessionsFeature.endGone.execute()
                 self?.sessionsFeature.checkAttention.execute()
                 self?.sessionsFeature.handleHookEvent.finishPendingStops()
+                self?.usageFeature.collect.execute()
                 self?.usageFeature.checkWarnings.checkResets()
                 self?.usage.tick()
                 self?.claudeCodeActions.refreshConnections()
@@ -88,6 +90,7 @@ final class AppContainer {
         self.timer = timer
         sessionsFeature.endGone.execute()
         sessionsFeature.checkAttention.execute()
+        usageFeature.collect.execute()
         usageFeature.checkWarnings.checkResets()
     }
 
@@ -102,6 +105,7 @@ final class AppContainer {
             adapters: Adapters(
                 sessions: JSONSessionRepository(),
                 usage: JSONUsageRepository(),
+                usageSource: T3ProviderLogUsageSource(),
                 activity: JSONActivityRepository(),
                 firedWarnings: UserDefaultsFiredWarningRepository(),
                 profiles: UserDefaultsProfileRepository(),

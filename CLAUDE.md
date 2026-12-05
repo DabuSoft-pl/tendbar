@@ -27,7 +27,8 @@ Domain  <-  Application  <-  Infrastructure
   `HookRedaction`, `InboundMessage` maps it to domain values), `HookEventListener`, JSON repositories with storage
   records (`Records.swift` keeps `sessions.json`/`usage.json` stable), `HookInstaller`, `ClaudeProfiles`,
   `FileTranscriptReader` (the `TranscriptReading` port, parsing in `TranscriptParser`), `TerminalJump` (plans a jump per terminal), `ProcessCommandRunner` (runs `wezterm`, `kitty`, `tmux`
-  without a shell, 2 s timeout), `ProcessTTY`.
+  without a shell, 2 s timeout), `ProcessTTY`, `T3ProviderLogUsageSource` (the `UsageReadingSource` port: tails T3 Code's
+  provider logs for `rate_limit_event` lines, parsing in `T3ProviderLogParser`, read by `CollectUsageReadings` every 30 s).
 - `Tendbar/App` — `TendbarApp` and `AppContainer`, the only code that knows every layer (Pure DI, no container
   library). `App/Assembly` has one assembly per feature (`SessionsAssembly`, `UsageAssembly`, `ClaudeCodeAssembly`,
   `SystemAssembly`) that builds its use cases and controller from the adapters; `AppContainer` only joins them.
@@ -79,7 +80,8 @@ Name an adapter after its technology and the port it serves (`JSONSessionReposit
 ## Rules
 
 - Accounts are separate `CLAUDE_CONFIG_DIR` profiles. Never touch OAuth tokens or the Keychain, never switch or
-  rotate accounts, never call unofficial endpoints. Limits come only from the statusLine `rate_limits` input.
+  rotate accounts, never call unofficial endpoints. Limits come only from the statusLine `rate_limits` input
+  and, for T3 Code sessions (no statusLine), from `rate_limit_event` lines in T3's local provider log; never store raw log lines.
 - Changing `settings.json` of a Claude profile: back it up first, write atomically, touch only our own hooks and our
   `statusLine` wrapper (the previous command stays base64-encoded after `--next` and is restored on disconnect).
   Only on an explicit user action, never automatically at launch.
