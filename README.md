@@ -29,6 +29,12 @@
   </picture>
 </p>
 
+> [!IMPORTANT]
+> **Tendbar is discontinued** (December 2026) and this repository is archived. 1.3.2 is the last version: it stays
+> available for download, but gets no fixes or updates, so a future Claude Code or macOS release may break it.
+> Before you uninstall it, press **Disconnect** in Settings → Claude Code, so Claude Code stops calling its hooks.
+> The code is MIT licensed: feel free to fork it.
+
 ## Features
 
 - **All sessions in one list** with their state and the start of Claude's last reply.
@@ -123,11 +129,6 @@ The architecture is described in [`CLAUDE.md`](CLAUDE.md).
 [Checkpoint](https://github.com/DouweBos/Checkpoint), [Clabar](https://github.com/Magir/clabar),
 [CodexBar](https://github.com/steipete/CodexBar), [Claude Code Menu](https://github.com/PiXeL16/claudecode-macmenu).
 Tendbar focuses on attention rather than usage: which session waits for you, and the fastest way back to it.
-
-## Contributing
-
-Bugs and ideas go to [issues](https://github.com/DabuSoft-pl/tendbar/issues) (Settings → General → Diagnostics
-copies what a report needs). See [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md).
 
 ## License
 
